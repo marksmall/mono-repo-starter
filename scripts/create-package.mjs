@@ -178,7 +178,7 @@ const updateRootScripts = ({ directoryName, packageName }) => {
 
   rootPackage.scripts = {
     ...rootPackage.scripts,
-    [`quality:ci:${directoryName}`]: `pnpm run quality:ci -- --filter=${packageName}`,
+    [`quality:ci:${directoryName}`]: `pnpm run quality:ci --filter=${packageName}`,
   };
   writeFileSync(ROOT_PACKAGE_JSON, `${JSON.stringify(rootPackage, null, 2)}\n`);
 };
