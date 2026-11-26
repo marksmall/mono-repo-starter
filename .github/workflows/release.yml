@@ -8,56 +8,62 @@ on:
         required: true
         type: choice
         options:
-          - example
           - all
+          - example
   repository_dispatch:
     types: [make_release]
 
 env:
-  GH_TOKEN: ${{ secrets.SEMANTIC_RELEASE_TOKEN }}
   HUSKY: 0
-  ALL_PACKAGES: '["example"]'
+  # Each releasable package: its folder under packages/ and its tag prefix (tags are
+  # <tag>-v<version>). Listed in release order: a package goes after the packages it
+  # depends on, so their new versions are published first.
+  RELEASABLE_PACKAGES: >-
+    [
+      {"folder": "example", "tag": "example"}
+    ]
 
 jobs:
-  detect-packages:
-    name: Detect packages to release
+  select-packages:
+    name: Select packages to release
     runs-on: ubuntu-latest
     outputs:
-      packages: ${{ steps.detect.outputs.packages }}
+      packages: ${{ steps.select.outputs.packages }}
     steps:
-      - name: Determine packages to release
-        id: detect
+      - name: Select packages
+        id: select
+        env:
+          # repository_dispatch has no inputs, so releases every package
+          SELECTED: ${{ inputs.package || 'all' }}
         run: |
-          ALL_PACKAGES='${{ env.ALL_PACKAGES }}'
-
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            if [ "${{ inputs.package }}" = "all" ]; then
-              echo "packages=$ALL_PACKAGES" >> "$GITHUB_OUTPUT"
-            else
-              echo 'packages=["${{ inputs.package }}"]' >> "$GITHUB_OUTPUT"
-            fi
-          else
-            echo "packages=$ALL_PACKAGES" >> "$GITHUB_OUTPUT"
-          fi
+          echo "packages=$(jq -c --arg selected "$SELECTED" \
+            '[.[] | select($selected == "all" or .folder == $selected)]' \
+            <<< "$RELEASABLE_PACKAGES")" >> "$GITHUB_OUTPUT"
 
   release:
-    name: Release ${{ matrix.package }}
-    needs: detect-packages
+    name: Release ${{ matrix.package.folder }}
+    needs: select-packages
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       matrix:
-        package: ${{ fromJson(needs.detect-packages.outputs.packages) }}
-      fail-fast: false
+        package: ${{ fromJson(needs.select-packages.outputs.packages) }}
+      # One at a time, in the order above. If one fails, the rest are cancelled, so a
+      # package isn't released against a dependency whose release failed.
       max-parallel: 1
+      fail-fast: true
     permissions:
       contents: write
       issues: write
       pull-requests: write
     steps:
+      # Checks out the latest main rather than the commit that started the run, so this
+      # release builds on the release commits of the packages before it
       - uses: actions/checkout@v6
         with:
+          ref: main
           fetch-depth: 0
+          persist-credentials: false
 
       # Node and pnpm versions both come from .tool-versions
       - uses: agrimetrics/actions-dsp3/setup-node@v1
@@ -75,17 +81,25 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # Also builds dist/, which is what gets published
       - name: Run package quality gate
-        run: pnpm run quality:ci:${{ matrix.package }}
+        run: pnpm run quality:ci:${{ matrix.package.folder }}
         env:
           CI: true
 
-      - name: Pull latest main
-        run: git pull --rebase origin main
-
-      - name: Run semantic-release
-        run: pnpm run release:${{ matrix.package }}
-        env:
-          GH_TOKEN: ${{ secrets.SEMANTIC_RELEASE_TOKEN }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-          CI: true
+      # release-paths: only commits that changed one of these count towards this package's
+      # version, changelog and release notes. Everything the package is built from: its own
+      # folder, the shared build config, and the lockfile for dependency upgrades.
+      - name: Release
+        uses: agrimetrics/actions-dsp3/semantic-release@v1
+        with:
+          ecosystem: node
+          working-directory: packages/${{ matrix.package.folder }}
+          tag-format: '${{ matrix.package.tag }}-v${version}'
+          release-paths: |
+            packages/${{ matrix.package.folder }}
+            packages/shared-config
+            packages/typescript-config
+            pnpm-lock.yaml
+          github-token: ${{ secrets.SEMANTIC_RELEASE_TOKEN }}
+          npm-token: ${{ secrets.AGM_GITHUB_PACKAGES_TOKEN }}

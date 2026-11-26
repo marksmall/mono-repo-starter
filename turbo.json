@@ -38,10 +38,6 @@
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$"]
     },
-    "release": {
-      "dependsOn": ["quality:ci"],
-      "inputs": ["$TURBO_DEFAULT$"]
-    },
     "clean": {
       "cache": false
     }

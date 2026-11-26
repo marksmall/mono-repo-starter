@@ -11,7 +11,7 @@ A starter for Turborepo monorepos of reusable libraries.
 | Package | Description |
 |---------|-------------|
 | [@agrimetrics/example](packages/example) | Example package showing the build, lint, test and release setup |
-| [@repo/shared-config](packages/shared-config) | Shared ESLint, Prettier, Vite, Vitest, and semantic-release config |
+| [@repo/shared-config](packages/shared-config) | Shared ESLint, Prettier, Vite and Vitest config |
 | [@repo/typescript-config](packages/typescript-config) | Shared TypeScript base and library configuration |
 
 ## Getting Started
@@ -113,13 +113,6 @@ All scripts are run from repo root with `pnpm <script>`.
 | `quality:ci:changed` | Full quality facade scoped to changed packages |
 | `quality:ci:example` | Full quality facade scoped to example package |
 
-### Releases
-
-| Script | Description |
-|--------|-------------|
-| `release` | Run release pipeline task in Turborepo |
-| `release:example` | Run semantic-release for example package |
-
 ### Utilities
 
 | Script | Description |
@@ -192,12 +185,36 @@ This keeps PR feedback fast while preserving full verification on the mainline.
 
 ### Release workflow
 
-The RELEASE workflow supports manual package selection (`example`, `all`) and executes:
+The RELEASE workflow releases each package separately with
+[semantic-release](https://semantic-release.gitbook.io/), through the shared
+`agrimetrics/actions-dsp3/semantic-release` action. Run it manually for one package or
+`all`; a `make_release` repository dispatch releases them all.
 
-1. package-specific quality gate
-2. package-specific semantic-release
+`RELEASABLE_PACKAGES` in [`release.yml`](.github/workflows/release.yml) lists each
+package's folder and tag prefix (tags are `<tag>-v<version>`, e.g. `example-v1.2.0`).
+For each package, one at a time and in that order, the workflow:
 
-All package releases use independent tag formats via each package `release.config.ts`.
+1. checks out the latest `main`, so it builds on the release commits of the packages
+   before it
+2. runs the package's quality gate, which also builds `dist/`
+3. runs semantic-release in the package's folder: it picks the version from the commit
+   types, updates the package's `CHANGELOG.md` and `package.json`, tags, publishes to
+   GitHub Packages and creates a GitHub release
+
+Only commits that changed a file under the action's `release-paths` count towards a
+package's release: its own folder, `shared-config`, `typescript-config` and
+`pnpm-lock.yaml`. So one package's changes don't appear in another's changelog, but a
+build config change or dependency upgrade releases every package, as each one's output
+may change.
+
+List a package after the packages it depends on, so their new versions are published
+first. A package that depends on another of ours at runtime (not only as a dev
+dependency) needs the action to publish with pnpm, which replaces `workspace:*` with the
+real version; `npm publish` uploads it unchanged and the package can't be installed.
+
+Secrets: `SEMANTIC_RELEASE_TOKEN` (pushes the release commit and tag, creates the GitHub
+release) and `AGM_GITHUB_PACKAGES_TOKEN` (installs `@agrimetrics/*` packages and
+publishes).
 
 ## Scaffolding a New Package
 
@@ -218,16 +235,15 @@ The generator creates:
 - `packages/<name>/tsconfig.json`
 - `packages/<name>/eslint.config.ts`
 - `packages/<name>/prettier.config.ts`
-- `packages/<name>/release.config.ts`
 - `packages/<name>/vite.config.ts`
 - `packages/<name>/README.md`
 - `packages/<name>/src/index.ts`
 
-It also wires root scripts:
-- `quality:ci:<name>`
-- `release:<name>`
+It also adds a root `quality:ci:<name>` script, writes the package's `repository`, `bugs`
+and `homepage` from the git origin, and formats the `package.json` files with syncpack.
 
-After generation, if the package should be releasable in CI, add it to `.github/workflows/release.yml` package options and `ALL_PACKAGES`.
+To release the package, add it to `RELEASABLE_PACKAGES` and the `package` options in
+[`release.yml`](.github/workflows/release.yml).
 
 ## Project Structure
 
@@ -236,7 +252,7 @@ monorepo-starter/
 ├── .github/workflows/         # CI quality and release workflows
 ├── packages/
 │   ├── example/               # @agrimetrics/example
-│   ├── shared-config/         # Shared lint/build/release config
+│   ├── shared-config/         # Shared lint/build/test config
 │   └── typescript-config/     # Shared tsconfig presets
 ├── scripts/                   # Root automation utilities
 ├── turbo.json                 # Turborepo task graph

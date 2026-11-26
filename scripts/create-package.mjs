@@ -80,7 +80,6 @@ const packageJsonTemplate = ({ packageName, directoryName }) => `{
     "format:check": "prettier --check './src/**/*.{ts,json}'",
     "test": "vitest",
     "test:ci": "vitest run --passWithNoTests",
-    "release": "semantic-release",
     "quality:ci": "pnpm run lint && pnpm run format:check && pnpm run typecheck && pnpm run test:ci && pnpm run build"
   },
   "devDependencies": {
@@ -92,10 +91,6 @@ const packageJsonTemplate = ({ packageName, directoryName }) => `{
     "@typescript-eslint/parser": "^8.72.1",
     "eslint": "^9.39.5",
     "prettier": "^3.9.10",
-    "semantic-release": "^25.0.9",
-    "@semantic-release/changelog": "^6.0.3",
-    "@semantic-release/git": "^10.0.1",
-    "@semantic-release/github": "^12.0.10",
     "typescript": "^6.0.3",
     "vite": "^8.3.5",
     "vite-plugin-dts": "^4.5.4",
@@ -121,7 +116,6 @@ const tsconfigTemplate = `{
     "dist",
     "eslint.config.ts",
     "prettier.config.ts",
-    "release.config.ts",
     "vite.config.ts"
   ]
 }
@@ -139,14 +133,6 @@ export default createLibraryEslintConfig({
 const prettierTemplate = `import prettierConfig from '@repo/shared-config/prettier';
 
 export default prettierConfig;
-`;
-
-const releaseTemplate = ({ directoryName }) => `import releaseConfig from '@repo/shared-config/release';
-
-export default {
-  ...releaseConfig,
-  tagFormat: '${directoryName}-v\${version}',
-};
 `;
 
 const viteTemplate = `import { createSimpleLibraryViteConfig } from '@repo/shared-config/vite';
@@ -188,10 +174,8 @@ const updateRootScripts = ({ directoryName, packageName }) => {
   const scripts = rootPackage.scripts ?? {};
 
   const qualityScriptName = `quality:ci:${directoryName}`;
-  const releaseScriptName = `release:${directoryName}`;
 
   scripts[qualityScriptName] = `pnpm run quality:ci -- --filter=${packageName}`;
-  scripts[releaseScriptName] = `pnpm --filter ${packageName} exec semantic-release`;
 
   rootPackage.scripts = scripts;
   writeFileSync(ROOT_PACKAGE_JSON, `${JSON.stringify(rootPackage, null, 2)}\n`);
@@ -210,7 +194,6 @@ const writePackageFiles = ({ directoryName, packageName }) => {
   writeFileSync(resolve(packageDir, 'tsconfig.json'), tsconfigTemplate);
   writeFileSync(resolve(packageDir, 'eslint.config.ts'), eslintTemplate);
   writeFileSync(resolve(packageDir, 'prettier.config.ts'), prettierTemplate);
-  writeFileSync(resolve(packageDir, 'release.config.ts'), releaseTemplate({ directoryName }));
   writeFileSync(resolve(packageDir, 'vite.config.ts'), viteTemplate);
   writeFileSync(resolve(packageDir, 'README.md'), readmeTemplate({ packageName }));
   writeFileSync(resolve(packageDir, 'src/index.ts'), indexTemplate);
@@ -233,7 +216,7 @@ try {
   console.log('Next steps:');
   console.log('1) pnpm install');
   console.log(`2) pnpm run quality:ci:${config.directoryName}`);
-  console.log('3) Add package to .github/workflows/release.yml options and ALL_PACKAGES when it should be releasable');
+  console.log('3) To release it, add it to RELEASABLE_PACKAGES and the package options in .github/workflows/release.yml');
 } catch (error) {
   const message = error instanceof Error ? error.message : String(error);
   console.error(`new:package failed: ${message}`);
