@@ -8,10 +8,14 @@ const ROOT_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const PACKAGES_DIR = resolve(ROOT_DIR, 'packages');
 const ROOT_PACKAGE_JSON = resolve(ROOT_DIR, 'package.json');
 
-const DEFAULT_SCOPE = '@agrimetrics';
+const INTERNAL_SCOPE = '@repo';
+const PUBLISHED_SCOPE = '@agrimetrics';
 
-// Published packages state a minimum Node of the version pinned in .tool-versions
-const NODE_VERSION = readFileSync(resolve(ROOT_DIR, '.tool-versions'), 'utf8').match(/^nodejs\s+(\S+)/m)[1];
+const NODE_VERSION = readFileSync(resolve(ROOT_DIR, '.tool-versions'), 'utf8').match(
+  /^nodejs\s+(\S+)/m,
+)[1];
+
+const USAGE = 'Usage: pnpm run new:package -- <package-name> [--publish] [--scope=@scope]';
 
 const toKebabCase = (value) =>
   value
@@ -25,11 +29,13 @@ const parseArguments = () => {
   const rawName = args.find((arg) => !arg.startsWith('--'));
 
   if (!rawName) {
-    throw new Error('Usage: pnpm run new:package -- <package-name> [--scope=@agrimetrics]');
+    throw new Error(USAGE);
   }
 
+  const isPublished = args.includes('--publish');
   const scopeArg = args.find((arg) => arg.startsWith('--scope='));
-  const scope = scopeArg ? scopeArg.split('=')[1] : DEFAULT_SCOPE;
+  const defaultScope = isPublished ? PUBLISHED_SCOPE : INTERNAL_SCOPE;
+  const scope = scopeArg ? scopeArg.split('=')[1] : defaultScope;
 
   if (!scope.startsWith('@')) {
     throw new Error('Scope must start with @, for example --scope=@agrimetrics');
@@ -43,76 +49,83 @@ const parseArguments = () => {
 
   return {
     directoryName,
+    isPublished,
     packageName: `${scope}/${directoryName}`,
   };
 };
 
-const packageJsonTemplate = ({ packageName, directoryName }) => `{
-  "name": "${packageName}",
-  "version": "0.0.0",
-  "private": false,
-  "type": "module",
-  "engines": {
-    "node": ">=${NODE_VERSION}"
-  },
-  "description": "${directoryName} package",
-  "sideEffects": false,
-  "main": "dist/index.js",
-  "module": "dist/index.js",
-  "types": "dist/index.d.ts",
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
-    }
-  },
-  "files": [
-    "dist",
-    "README.md"
-  ],
-  "scripts": {
-    "clean": "rm -rf dist",
-    "build": "vite build",
-    "typecheck": "tsc --noEmit",
-    "lint": "eslint './src/**/*.{js,ts}'",
-    "lint:fix": "eslint './src/**/*.{js,ts}' --fix",
-    "format": "prettier --write './src/**/*.{ts,json}'",
-    "format:check": "prettier --check './src/**/*.{ts,json}'",
-    "test": "vitest",
-    "test:ci": "vitest run --passWithNoTests",
-    "quality:ci": "pnpm run lint && pnpm run format:check && pnpm run typecheck && pnpm run test:ci && pnpm run build"
-  },
-  "devDependencies": {
-    "@repo/shared-config": "workspace:*",
-    "@repo/typescript-config": "workspace:*",
-    "@types/node": "^24.19.2",
-    "eslint": "^9.39.5",
-    "prettier": "^3.9.10",
-    "typescript": "^6.0.3",
-    "vite": "^8.3.5",
-    "vitest": "^4.1.12"
-  },
-  "publishConfig": {
-    "registry": "https://npm.pkg.github.com/"
-  }
-}
-`;
+const sharedScripts = {
+  format: "prettier --write './src/**/*.{ts,json}'",
+  'format:check': "prettier --check './src/**/*.{ts,json}'",
+  lint: "eslint './src/**/*.{js,ts}'",
+  'lint:fix': "eslint './src/**/*.{js,ts}' --fix",
+  test: 'vitest',
+  'test:ci': 'vitest run --passWithNoTests',
+  typecheck: 'tsc --noEmit',
+};
 
-const tsconfigTemplate = `{
+const sharedDevDependencies = {
+  '@repo/shared-config': 'workspace:*',
+  '@repo/typescript-config': 'workspace:*',
+  '@types/node': '^24.19.2',
+  eslint: '^9.39.5',
+  prettier: '^3.9.10',
+  typescript: '^6.0.3',
+  vitest: '^4.1.12',
+};
+
+const internalPackageJson = ({ packageName, directoryName }) => ({
+  name: packageName,
+  version: '0.0.0',
+  description: `${directoryName} package`,
+  private: true,
+  type: 'module',
+  sideEffects: false,
+  exports: { '.': './src/index.ts' },
+  engines: { node: `>=${NODE_VERSION}` },
+  scripts: {
+    ...sharedScripts,
+    'quality:ci':
+      'pnpm run lint && pnpm run format:check && pnpm run typecheck && pnpm run test:ci',
+  },
+  devDependencies: sharedDevDependencies,
+});
+
+const publishedPackageJson = ({ packageName, directoryName }) => ({
+  name: packageName,
+  version: '0.0.0',
+  description: `${directoryName} package`,
+  private: false,
+  type: 'module',
+  sideEffects: false,
+  main: 'dist/index.js',
+  module: 'dist/index.js',
+  types: 'dist/index.d.ts',
+  exports: { '.': { types: './dist/index.d.ts', import: './dist/index.js' } },
+  files: ['dist', 'README.md'],
+  engines: { node: `>=${NODE_VERSION}` },
+  scripts: {
+    ...sharedScripts,
+    build: 'vite build',
+    clean: 'rm -rf dist',
+    'quality:ci':
+      'pnpm run lint && pnpm run format:check && pnpm run typecheck && pnpm run test:ci && pnpm run build',
+  },
+  devDependencies: { ...sharedDevDependencies, vite: '^8.3.5' },
+  publishConfig: { registry: 'https://npm.pkg.github.com/' },
+});
+
+const tsconfigTemplate = ({ isPublished }) => `{
   "extends": "@repo/typescript-config/library.json",
   "compilerOptions": {
-    "types": ["node", "vitest/globals"],
-    "paths": {
-      "@/*": ["./src/*"]
-    }
+    "types": ["node", "vitest/globals"]
   },
   "include": ["src"],
   "exclude": [
-    "node_modules",
-    "dist",
+    "node_modules",${isPublished ? '\n    "dist",' : ''}
     "eslint.config.ts",
     "prettier.config.ts",
-    "vite.config.ts"
+    "${isPublished ? 'vite.config.ts' : 'vitest.config.ts'}"
   ]
 }
 `;
@@ -136,48 +149,41 @@ const viteTemplate = `import { createSimpleLibraryViteConfig } from '@repo/share
 export default createSimpleLibraryViteConfig(import.meta.url);
 `;
 
-const readmeTemplate = ({ packageName }) => `# ${packageName}
+const vitestTemplate = `import { defineConfig } from 'vitest/config';
 
-Package generated by the monorepo starter scaffold.
+import { createNodeLibraryTestConfig } from '@repo/shared-config/vitest';
 
-## Scripts
-
-- pnpm build
-- pnpm lint
-- pnpm test:ci
+export default defineConfig({
+  test: createNodeLibraryTestConfig({ rootDir: import.meta.dirname }),
+});
 `;
 
-const indexTemplate = `// Replace with real exports during migration.
-export {};
+const readmeTemplate = ({ packageName }) => `# ${packageName}
+`;
+
+const indexTemplate = `export {};
 `;
 
 const smokeTestTemplate = ({ packageName }) => `import * as pkg from './index';
 
-// Smoke tests: verify the package resolves and exports cleanly.
-// Todos are stubs to implement after source migration.
-
 describe('${packageName}', () => {
-  it('resolves the package entrypoint', () => {
+  it('loads', () => {
     expect(pkg).toBeDefined();
   });
-
-  it.todo('exports a primary class or function');
 });
 `;
 
 const updateRootScripts = ({ directoryName, packageName }) => {
   const rootPackage = JSON.parse(readFileSync(ROOT_PACKAGE_JSON, 'utf8'));
-  const scripts = rootPackage.scripts ?? {};
 
-  const qualityScriptName = `quality:ci:${directoryName}`;
-
-  scripts[qualityScriptName] = `pnpm run quality:ci -- --filter=${packageName}`;
-
-  rootPackage.scripts = scripts;
+  rootPackage.scripts = {
+    ...rootPackage.scripts,
+    [`quality:ci:${directoryName}`]: `pnpm run quality:ci -- --filter=${packageName}`,
+  };
   writeFileSync(ROOT_PACKAGE_JSON, `${JSON.stringify(rootPackage, null, 2)}\n`);
 };
 
-const writePackageFiles = ({ directoryName, packageName }) => {
+const writePackageFiles = ({ directoryName, packageName, isPublished }) => {
   const packageDir = resolve(PACKAGES_DIR, directoryName);
 
   if (existsSync(packageDir)) {
@@ -186,11 +192,18 @@ const writePackageFiles = ({ directoryName, packageName }) => {
 
   mkdirSync(resolve(packageDir, 'src'), { recursive: true });
 
-  writeFileSync(resolve(packageDir, 'package.json'), packageJsonTemplate({ packageName, directoryName }));
-  writeFileSync(resolve(packageDir, 'tsconfig.json'), tsconfigTemplate);
+  const packageJson = isPublished
+    ? publishedPackageJson({ packageName, directoryName })
+    : internalPackageJson({ packageName, directoryName });
+
+  writeFileSync(resolve(packageDir, 'package.json'), `${JSON.stringify(packageJson, null, 2)}\n`);
+  writeFileSync(resolve(packageDir, 'tsconfig.json'), tsconfigTemplate({ isPublished }));
   writeFileSync(resolve(packageDir, 'eslint.config.ts'), eslintTemplate);
   writeFileSync(resolve(packageDir, 'prettier.config.ts'), prettierTemplate);
-  writeFileSync(resolve(packageDir, 'vite.config.ts'), viteTemplate);
+  writeFileSync(
+    resolve(packageDir, isPublished ? 'vite.config.ts' : 'vitest.config.ts'),
+    isPublished ? viteTemplate : vitestTemplate,
+  );
   writeFileSync(resolve(packageDir, 'README.md'), readmeTemplate({ packageName }));
   writeFileSync(resolve(packageDir, 'src/index.ts'), indexTemplate);
   writeFileSync(resolve(packageDir, 'src/index.test.ts'), smokeTestTemplate({ packageName }));
@@ -200,19 +213,26 @@ try {
   const config = parseArguments();
   writePackageFiles(config);
   updateRootScripts(config);
-  // repository, bugs and homepage come from this repository's origin
-  execFileSync('node', [resolve(ROOT_DIR, 'scripts/check-package-fields.mjs'), '--fix'], {
-    cwd: ROOT_DIR,
-    stdio: 'inherit',
-  });
-  // Puts the new package.json and the root scripts in the order syncpack:lint expects
+
+  if (config.isPublished) {
+    execFileSync('node', [resolve(ROOT_DIR, 'scripts/check-package-fields.mjs'), '--fix'], {
+      cwd: ROOT_DIR,
+      stdio: 'inherit',
+    });
+  }
+
   execFileSync('pnpm', ['exec', 'syncpack', 'format'], { cwd: ROOT_DIR, stdio: 'inherit' });
 
   console.log(`Created package ${config.packageName} in packages/${config.directoryName}`);
   console.log('Next steps:');
   console.log('1) pnpm install');
   console.log(`2) pnpm run quality:ci:${config.directoryName}`);
-  console.log('3) To release it, add it to RELEASABLE_PACKAGES and the package options in .github/workflows/release.yml');
+
+  if (config.isPublished) {
+    console.log(
+      '3) To release it, add it to RELEASABLE_PACKAGES and the package options in .github/workflows/release.yml',
+    );
+  }
 } catch (error) {
   const message = error instanceof Error ? error.message : String(error);
   console.error(`new:package failed: ${message}`);

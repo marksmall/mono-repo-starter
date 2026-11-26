@@ -24,7 +24,7 @@
     "prepare": "if [ \"$CI\" != \"true\" ]; then husky && git config commit.template .gitmessage; fi",
     "quality:ci": "pnpm run check:versions && pnpm run lockfile:check && pnpm run check:package-fields && pnpm run syncpack:lint && pnpm run security:audit && turbo lint format:check typecheck test:ci build",
     "quality:ci:changed": "pnpm run check:versions && pnpm run lockfile:check && pnpm run check:package-fields && pnpm run syncpack:lint && pnpm run security:audit && turbo lint format:check typecheck test:ci build --filter=[origin/main...HEAD]",
-    "quality:ci:example": "pnpm run quality:ci -- --filter=@agrimetrics/example",
+    "quality:ci:example": "pnpm run quality:ci -- --filter=@repo/example",
     "security:audit": "audit-ci --config audit-ci.jsonc",
     "syncpack:fix": "syncpack fix-mismatches && syncpack format",
     "syncpack:lint": "syncpack lint && syncpack format --check",

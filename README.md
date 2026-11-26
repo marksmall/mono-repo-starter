@@ -10,7 +10,7 @@ A starter for Turborepo monorepos of reusable libraries.
 
 | Package | Description |
 |---------|-------------|
-| [@agrimetrics/example](packages/example) | Example package showing the build, lint, test and release setup |
+| [@repo/example](packages/example) | Example internal package: source only, linted, type-checked and tested |
 | [@repo/shared-config](packages/shared-config) | Shared ESLint, Prettier, Vite and Vitest config |
 | [@repo/typescript-config](packages/typescript-config) | Shared TypeScript base and library configuration |
 
@@ -191,8 +191,9 @@ The RELEASE workflow releases each package separately with
 `all`; a `make_release` repository dispatch releases them all.
 
 `RELEASABLE_PACKAGES` in [`release.yml`](.github/workflows/release.yml) lists each
-package's folder and tag prefix (tags are `<tag>-v<version>`, e.g. `example-v1.2.0`).
-For each package, one at a time and in that order, the workflow:
+published package's folder and tag prefix (tags are `<tag>-v<version>`, e.g.
+`core-v1.2.0`). It starts empty, and the release job is skipped while it is. For each
+package, one at a time and in that order, the workflow:
 
 1. checks out the latest `main`, so it builds on the release commits of the packages
    before it
@@ -218,32 +219,25 @@ publishes).
 
 ## Scaffolding a New Package
 
-Use the package generator:
+Packages are internal by default: private, with no build. They export their TypeScript
+source (`"exports": { ".": "./src/index.ts" }`) and whatever uses them compiles it, as
+Next.js, Vite and Vitest all do. `packages/example` is one.
 
 ```bash
-pnpm run new:package -- my-new-lib
+pnpm run new:package -- my-package              # internal, @repo/my-package
+pnpm run new:package -- my-lib --publish        # published, @agrimetrics/my-lib
+pnpm run new:package -- my-lib --scope=@other   # either kind, another scope
 ```
 
-Optional custom scope:
+Both kinds get `package.json`, `tsconfig.json`, `eslint.config.ts`, `prettier.config.ts`,
+`README.md` and `src/index.ts` with a test. An internal package gets `vitest.config.ts`.
+A published one gets `vite.config.ts` instead, which builds `dist/` (JavaScript and type
+declarations), plus `files`, `publishConfig`, and `repository`, `bugs` and `homepage`
+from the git origin.
 
-```bash
-pnpm run new:package -- my-new-lib --scope=@agrimetrics
-```
-
-The generator creates:
-- `packages/<name>/package.json`
-- `packages/<name>/tsconfig.json`
-- `packages/<name>/eslint.config.ts`
-- `packages/<name>/prettier.config.ts`
-- `packages/<name>/vite.config.ts`
-- `packages/<name>/README.md`
-- `packages/<name>/src/index.ts`
-
-It also adds a root `quality:ci:<name>` script, writes the package's `repository`, `bugs`
-and `homepage` from the git origin, and formats the `package.json` files with syncpack.
-
-To release the package, add it to `RELEASABLE_PACKAGES` and the `package` options in
-[`release.yml`](.github/workflows/release.yml).
+The generator also adds a root `quality:ci:<name>` script and formats the `package.json`
+files with syncpack. To release a published package, add it to `RELEASABLE_PACKAGES` and
+the `package` options in [`release.yml`](.github/workflows/release.yml).
 
 ## Project Structure
 
@@ -251,7 +245,7 @@ To release the package, add it to `RELEASABLE_PACKAGES` and the `package` option
 monorepo-starter/
 ├── .github/workflows/         # CI quality and release workflows
 ├── packages/
-│   ├── example/               # @agrimetrics/example
+│   ├── example/               # @repo/example (internal)
 │   ├── shared-config/         # Shared lint/build/test config
 │   └── typescript-config/     # Shared tsconfig presets
 ├── scripts/                   # Root automation utilities
