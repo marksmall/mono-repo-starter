@@ -209,9 +209,9 @@ build config change or dependency upgrade releases every package, as each one's 
 may change.
 
 List a package after the packages it depends on, so their new versions are published
-first. A package that depends on another of ours at runtime (not only as a dev
-dependency) needs the action to publish with pnpm, which replaces `workspace:*` with the
-real version; `npm publish` uploads it unchanged and the package can't be installed.
+first. The workflow publishes with pnpm (the action's `package-manager: pnpm`), which
+replaces `workspace:*` dependencies on our other packages with their real versions;
+`npm publish` would upload `workspace:*` unchanged, and npm can't install it.
 
 Secrets: `SEMANTIC_RELEASE_TOKEN` (pushes the release commit and tag, creates the GitHub
 release) and `AGM_GITHUB_PACKAGES_TOKEN` (installs `@agrimetrics/*` packages and

@@ -82,6 +82,7 @@ jobs:
         uses: agrimetrics/actions-dsp3/semantic-release@v1
         with:
           ecosystem: node
+          package-manager: pnpm
           working-directory: packages/${{ matrix.package.folder }}
           tag-format: '${{ matrix.package.tag }}-v${version}'
           release-paths: |
