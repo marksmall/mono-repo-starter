@@ -226,6 +226,8 @@ try {
     cwd: ROOT_DIR,
     stdio: 'inherit',
   });
+  // Puts the new package.json and the root scripts in the order syncpack:lint expects
+  execFileSync('pnpm', ['exec', 'syncpack', 'format'], { cwd: ROOT_DIR, stdio: 'inherit' });
 
   console.log(`Created package ${config.packageName} in packages/${config.directoryName}`);
   console.log('Next steps:');

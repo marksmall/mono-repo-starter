@@ -67,9 +67,9 @@ The command:
 pnpm run quality:ci
 ```
 
-Runs `check:versions`, `lockfile:check`, `check:package-fields` and `security:audit`
-(audit-ci, high and critical only), then lint, format check, typecheck, tests, and build
-across all applicable packages. The pre-push hook runs it.
+Runs `check:versions`, `lockfile:check`, `check:package-fields`, `syncpack:lint` and
+`security:audit` (audit-ci, high and critical only), then lint, format check, typecheck,
+tests, and build across all applicable packages. The pre-push hook runs it.
 
 ### Changed-Only Quality Gate
 
@@ -109,7 +109,7 @@ All scripts are run from repo root with `pnpm <script>`.
 | `lockfile:check` | Fail if `pnpm-lock.yaml` is out of date with any `package.json` |
 | `check:package-fields` | Check published packages' `repository`, `bugs` and `homepage` point at this repository's GitHub origin |
 | `fix:package-fields` | Write those fields from the origin |
-| `quality:ci` | Full quality facade: check:versions + lockfile:check + check:package-fields + security:audit + lint + format check + typecheck + test + build |
+| `quality:ci` | Full quality facade: check:versions + lockfile:check + check:package-fields + syncpack:lint + security:audit + lint + format check + typecheck + test + build |
 | `quality:ci:changed` | Full quality facade scoped to changed packages |
 | `quality:ci:example` | Full quality facade scoped to example package |
 
@@ -130,8 +130,8 @@ All scripts are run from repo root with `pnpm <script>`.
 | `clean:all` | Clean build artifacts and local node_modules folders |
 | `unused:code` | Run knip analysis for unused exports/files |
 | `syncpack:list` | List dependency version mismatches |
-| `syncpack:fix` | Auto-fix dependency version mismatches |
-| `syncpack:lint` | Run syncpack lint checks |
+| `syncpack:fix` | Fix dependency version mismatches and `package.json` field order |
+| `syncpack:lint` | Check dependency versions, and `package.json` field order (`.syncpackrc.json`'s `sortFirst`, then scripts A–Z) |
 
 ## Advisory checking
 

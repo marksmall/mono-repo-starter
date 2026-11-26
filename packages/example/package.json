@@ -1,11 +1,8 @@
 {
   "name": "@agrimetrics/example",
   "version": "0.0.0",
-  "private": false,
-  "engines": {
-    "node": ">=24.22.1"
-  },
   "description": "Example package: shows the build, lint, test and release setup for a package",
+  "private": false,
   "sideEffects": false,
   "main": "dist/index.js",
   "module": "dist/index.js",
@@ -20,18 +17,21 @@
     "dist",
     "README.md"
   ],
+  "engines": {
+    "node": ">=24.22.1"
+  },
   "scripts": {
-    "clean": "rm -rf dist",
     "build": "vite build",
-    "typecheck": "tsc --noEmit",
-    "lint": "eslint './src/**/*.{js,ts}'",
-    "lint:fix": "eslint './src/**/*.{js,ts}' --fix",
+    "clean": "rm -rf dist",
     "format": "prettier --write \"./src/**/*.{ts,json}\"",
     "format:check": "prettier --check \"./src/**/*.{ts,json}\"",
+    "lint": "eslint './src/**/*.{js,ts}'",
+    "lint:fix": "eslint './src/**/*.{js,ts}' --fix",
+    "quality:ci": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test:ci && pnpm build",
+    "release": "semantic-release",
     "test": "vitest",
     "test:ci": "vitest run --passWithNoTests",
-    "release": "semantic-release",
-    "quality:ci": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test:ci && pnpm build"
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@repo/shared-config": "workspace:*",

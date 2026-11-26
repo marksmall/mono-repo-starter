@@ -3,31 +3,34 @@
   "sortFirst": [
     "name",
     "version",
+    "description",
     "private",
     "type",
+    "sideEffects",
+    "main",
+    "module",
+    "types",
+    "exports",
+    "files",
     "engines",
+    "packageManager",
     "scripts",
     "dependencies",
     "devDependencies",
-    "peerDependencies"
+    "peerDependencies",
+    "peerDependenciesMeta",
+    "publishConfig",
+    "repository",
+    "bugs",
+    "homepage"
   ],
-  "source": [
-    "package.json",
-    "packages/*/package.json"
-  ],
+  "source": ["package.json", "packages/*/package.json"],
   "versionGroups": [
     {
       "label": "Use workspace protocol for local packages",
-      "packages": [
-        "**"
-      ],
-      "dependencies": [
-        "@repo/*"
-      ],
-      "dependencyTypes": [
-        "dev",
-        "prod"
-      ],
+      "packages": ["**"],
+      "dependencies": ["@repo/*"],
+      "dependencyTypes": ["dev", "prod"],
       "pinVersion": "workspace:*"
     }
   ]
