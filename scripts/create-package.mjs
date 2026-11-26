@@ -85,15 +85,11 @@ const packageJsonTemplate = ({ packageName, directoryName }) => `{
   "devDependencies": {
     "@repo/shared-config": "workspace:*",
     "@repo/typescript-config": "workspace:*",
-    "@tpzdsp/eslint-config-dsp": "^4.0.3",
     "@types/node": "^24.19.2",
-    "@typescript-eslint/eslint-plugin": "^8.72.1",
-    "@typescript-eslint/parser": "^8.72.1",
     "eslint": "^9.39.5",
     "prettier": "^3.9.10",
     "typescript": "^6.0.3",
     "vite": "^8.3.5",
-    "vite-plugin-dts": "^4.5.4",
     "vitest": "^4.1.12"
   },
   "publishConfig": {
@@ -103,7 +99,7 @@ const packageJsonTemplate = ({ packageName, directoryName }) => `{
 `;
 
 const tsconfigTemplate = `{
-  "extends": "../../packages/typescript-config/library.json",
+  "extends": "@repo/typescript-config/library.json",
   "compilerOptions": {
     "types": ["node", "vitest/globals"],
     "paths": {
