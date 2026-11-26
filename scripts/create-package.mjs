@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -220,6 +221,11 @@ try {
   const config = parseArguments();
   writePackageFiles(config);
   updateRootScripts(config);
+  // repository, bugs and homepage come from this repository's origin
+  execFileSync('node', [resolve(ROOT_DIR, 'scripts/check-package-fields.mjs'), '--fix'], {
+    cwd: ROOT_DIR,
+    stdio: 'inherit',
+  });
 
   console.log(`Created package ${config.packageName} in packages/${config.directoryName}`);
   console.log('Next steps:');

@@ -26,6 +26,20 @@ A starter for Turborepo monorepos of reusable libraries.
   packages. The committed [`.npmrc`](.npmrc) only maps the scope: pnpm 11 won't expand an
   environment variable in a repo's own `.npmrc`.
 
+### Starting a new repository from this starter
+
+Published packages must name the repository they're released from: npm provenance needs
+`repository`, and GitHub Packages uses it to link the package to the repository. After
+creating a repository from this one and setting its `origin`, run:
+
+```bash
+pnpm run fix:package-fields
+```
+
+It rewrites `repository`, `bugs` and `homepage` in every published package from the
+`origin` URL. `check:package-fields`, part of `quality:ci`, fails until it's done.
+`new:package` writes them for each package it creates.
+
 ### Installation
 
 ```bash
@@ -53,7 +67,8 @@ The command:
 pnpm run quality:ci
 ```
 
-Runs `check:versions` and `security:audit` (audit-ci, high and critical only), then lint,
+Runs `check:versions`, `check:package-fields` and `security:audit` (audit-ci, high and
+critical only), then lint,
 format check, typecheck, tests, and build across all applicable packages. The pre-push
 hook runs it.
 
@@ -92,7 +107,9 @@ All scripts are run from repo root with `pnpm <script>`.
 | `test:ci` | Run Vitest in CI mode |
 | `check:versions` | Check Node/pnpm and `engines` against `.tool-versions` |
 | `security:audit` | audit-ci: fail on high and critical advisories |
-| `quality:ci` | Full quality facade: check:versions + security:audit + lint + format check + typecheck + test + build |
+| `check:package-fields` | Check published packages' `repository`, `bugs` and `homepage` point at this repository's GitHub origin |
+| `fix:package-fields` | Write those fields from the origin |
+| `quality:ci` | Full quality facade: check:versions + check:package-fields + security:audit + lint + format check + typecheck + test + build |
 | `quality:ci:changed` | Full quality facade scoped to changed packages |
 | `quality:ci:example` | Full quality facade scoped to example package |
 

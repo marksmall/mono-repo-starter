@@ -53,5 +53,12 @@
   },
   "publishConfig": {
     "registry": "https://npm.pkg.github.com/"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/marksmall/mono-repo-starter.git",
+    "directory": "packages/example"
+  },
+  "bugs": "https://github.com/marksmall/mono-repo-starter/issues",
+  "homepage": "https://github.com/marksmall/mono-repo-starter/tree/main/packages/example#readme"
 }
