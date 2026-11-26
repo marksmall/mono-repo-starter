@@ -19,8 +19,8 @@
     "format:check": "turbo format:check",
     "test": "turbo test",
     "test:ci": "turbo test:ci",
-    "quality:ci": "pnpm run check:versions && pnpm run check:package-fields && pnpm run security:audit && turbo lint format:check typecheck test:ci build",
-    "quality:ci:changed": "pnpm run check:versions && pnpm run check:package-fields && pnpm run security:audit && turbo lint format:check typecheck test:ci build --filter=[origin/main...HEAD]",
+    "quality:ci": "pnpm run check:versions && pnpm run lockfile:check && pnpm run check:package-fields && pnpm run security:audit && turbo lint format:check typecheck test:ci build",
+    "quality:ci:changed": "pnpm run check:versions && pnpm run lockfile:check && pnpm run check:package-fields && pnpm run security:audit && turbo lint format:check typecheck test:ci build --filter=[origin/main...HEAD]",
     "quality:ci:example": "pnpm run quality:ci -- --filter=@agrimetrics/example",
     "release": "turbo release",
     "release:example": "pnpm --filter @agrimetrics/example exec semantic-release",
@@ -33,7 +33,8 @@
     "check:versions": "node scripts/check-versions.mjs",
     "security:audit": "audit-ci --config audit-ci.jsonc",
     "check:package-fields": "node scripts/check-package-fields.mjs",
-    "fix:package-fields": "node scripts/check-package-fields.mjs --fix"
+    "fix:package-fields": "node scripts/check-package-fields.mjs --fix",
+    "lockfile:check": "pnpm install --frozen-lockfile --lockfile-only --ignore-scripts"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.2.4",
