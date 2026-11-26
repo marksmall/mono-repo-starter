@@ -7,9 +7,17 @@ import { defineConfig } from 'vitest/config';
 
 import { createNodeLibraryTestConfig } from './vitest.config.ts';
 
-const resolveRootDir = (moduleUrl) => fileURLToPath(new URL('.', moduleUrl));
+type DtsPluginOptions = {
+  exclude?: string[];
+};
 
-const createCopyRootFilesPlugin = (rootDir) => ({
+type SimpleLibraryViteConfigOptions = {
+  dtsExclude?: string[];
+};
+
+const resolveRootDir = (moduleUrl: string): string => fileURLToPath(new URL('.', moduleUrl));
+
+const createCopyRootFilesPlugin = (rootDir: string) => ({
   name: 'copy-root-files',
   closeBundle: () => {
     const readmePath = resolve(rootDir, 'README.md');
@@ -25,13 +33,16 @@ const createCopyRootFilesPlugin = (rootDir) => ({
   },
 });
 
-const createDtsPlugin = ({ exclude = [] }) =>
+const createDtsPlugin = ({ exclude = [] }: DtsPluginOptions) =>
   dts({
     insertTypesEntry: true,
     exclude,
   });
 
-export const createSimpleLibraryViteConfig = (moduleUrl, { dtsExclude = [] } = {}) => {
+export const createSimpleLibraryViteConfig = (
+  moduleUrl: string,
+  { dtsExclude = [] }: SimpleLibraryViteConfigOptions = {},
+) => {
   const rootDir = resolveRootDir(moduleUrl);
 
   return defineConfig({
@@ -48,7 +59,7 @@ export const createSimpleLibraryViteConfig = (moduleUrl, { dtsExclude = [] } = {
         fileName: 'index',
       },
       rollupOptions: {
-        external: (id) => !id.startsWith('.') && !id.startsWith('/'),
+        external: (id: string) => !id.startsWith('.') && !id.startsWith('/'),
       },
     },
     test: createNodeLibraryTestConfig({ rootDir }),

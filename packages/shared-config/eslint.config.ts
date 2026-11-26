@@ -2,7 +2,15 @@ import vitest from '@vitest/eslint-plugin';
 import eslintConfig from '@tpzdsp/eslint-config-dsp/eslint';
 import noOnlyTests from 'eslint-plugin-no-only-tests';
 
-export const createLibraryEslintConfig = ({ includeTsx = false, globals = {} } = {}) => {
+type LibraryEslintConfigOptions = {
+  includeTsx?: boolean;
+  globals?: Record<string, 'readonly' | 'writable' | 'off'>;
+};
+
+export const createLibraryEslintConfig = ({
+  includeTsx = false,
+  globals = {},
+}: LibraryEslintConfigOptions = {}) => {
   const sourceFiles = includeTsx ? ['**/*.ts', '**/*.tsx'] : ['**/*.ts'];
 
   return [
