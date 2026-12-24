@@ -1,8 +1,8 @@
-import vitest from '@vitest/eslint-plugin';
-import eslintConfig from '@tpzdsp/eslint-config-dsp/eslint';
-import noOnlyTests from 'eslint-plugin-no-only-tests';
+import eslintConfig, { NO_RESTRICTED_STYNAX_CONFIG } from '@agrimetrics/config/eslint';
+import nodeEslintConfig from '@agrimetrics/config/eslint/node';
 
 type LibraryEslintConfigOptions = {
+  /** A React library: lint .tsx too, with the shared React and accessibility rules. */
   includeTsx?: boolean;
   globals?: Record<string, 'readonly' | 'writable' | 'off'>;
 };
@@ -14,28 +14,23 @@ export const createLibraryEslintConfig = ({
   const sourceFiles = includeTsx ? ['**/*.ts', '**/*.tsx'] : ['**/*.ts'];
 
   return [
+    // No `files` key, so it ignores these everywhere (the shared config's own ignores
+    // entry is scoped to TypeScript files, which only narrows that one block).
     {
       name: 'ignores',
-      ignores: ['dist/', 'node_modules/'],
+      ignores: ['**/dist/**', '**/coverage/**', '**/node_modules/**'],
     },
-    ...eslintConfig,
+    // The Node variant drops the React rules and declares Node's globals.
+    ...(includeTsx ? eslintConfig : nodeEslintConfig),
     {
-      name: 'app-overrides',
+      name: 'library-overrides',
       files: sourceFiles,
-      plugins: {
-        'no-only-tests': noOnlyTests,
-      },
-      languageOptions: {
-        ecmaVersion: 'latest',
-        sourceType: 'module',
-        globals,
-        parserOptions: {
-          project: './tsconfig.json',
-        },
-      },
+      languageOptions: { globals },
       rules: {
+        // TypeScript already reports undefined names, and base no-undef doesn't know
+        // TS-only ambient globals such as the NodeJS namespace.
         'no-undef': 'off',
-        'no-only-tests/no-only-tests': 'error',
+        // The shared list, plus `_` as the name of a deliberately unused parameter.
         '@typescript-eslint/naming-convention': [
           'error',
           { selector: 'parameter', format: null, filter: { regex: '^_$', match: true } },
@@ -52,79 +47,24 @@ export const createLibraryEslintConfig = ({
       },
     },
     {
-      name: 'function-style-errors',
-      files: sourceFiles,
-      rules: {
-        'no-restricted-syntax': [
-          'error',
-          {
-            selector: 'FunctionExpression',
-            message: 'Use ES6 arrow functions instead.',
-          },
-          {
-            selector: 'FunctionDeclaration',
-            message: 'Use arrow functions instead of function declarations.',
-          },
-          {
-            selector: 'ForStatement',
-            message:
-              'Use functional iterators like .map(), .forEach(), or for...of instead of a manual for-loop.',
-          },
-          {
-            selector: 'ForInStatement',
-            message:
-              'Avoid for...in loops as they iterate over inherited properties. Use Object.keys() or Object.entries() instead.',
-          },
-        ],
-      },
-    },
-    {
+      // Class methods are function expressions, so services written as classes allow them.
       name: 'class-service-overrides',
       files: ['**/*Service/**/*.ts'],
       rules: {
         'no-restricted-syntax': [
           'error',
-          {
-            selector: 'FunctionDeclaration',
-            message: 'Use arrow functions instead of function declarations.',
-          },
-          {
-            selector: 'ForStatement',
-            message:
-              'Use functional iterators like .map(), .forEach(), or for...of instead of a manual for-loop.',
-          },
-          {
-            selector: 'ForInStatement',
-            message:
-              'Avoid for...in loops as they iterate over inherited properties. Use Object.keys() or Object.entries() instead.',
-          },
+          ...NO_RESTRICTED_STYNAX_CONFIG.filter(
+            ({ selector }) => selector !== 'FunctionExpression',
+          ),
         ],
-      },
-    },
-    {
-      name: 'config-overrides',
-      files: ['*.config.ts', '*.config.js'],
-      rules: {
-        'import/no-extraneous-dependencies': 'off',
       },
     },
     {
       name: 'test-overrides',
       files: ['**/*.test.*', '**/__tests__/**/*'],
-      languageOptions: {
-        globals: vitest.environments.env.globals,
-      },
       rules: {
-        'no-unused-expressions': 'off',
-        '@typescript-eslint/no-unused-expressions': 'off',
-        '@typescript-eslint/no-empty-function': 'off',
-        '@typescript-eslint/no-shadow': 'off',
-        'no-use-before-define': 'off',
-        'import/no-extraneous-dependencies': 'off',
-        'no-restricted-imports': 'off',
-        'sonarjs/no-duplicate-string': 'off',
-        'sonarjs/pseudo-random': 'off',
-        'vitest/expect-expect': ['error', { assertFunctionNames: ['expect', 'expect*'] }],
+        // A committed .only() silently skips the rest of the suite.
+        'vitest/no-focused-tests': 'error',
       },
     },
   ];

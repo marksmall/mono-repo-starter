@@ -2,9 +2,6 @@ packages:
   - 'packages/*'
 
 allowBuilds:
-  # Its postinstall is the package's own dev hook (git config commit.template), published by
-  # mistake: as a dependency it would point this repo's commit template at its file.
-  '@tpzdsp/eslint-config-dsp': false
   msw: true
   unrs-resolver: true
 
@@ -15,6 +12,14 @@ overrides:
 # Our own packages are released by us, so they skip pnpm's 24-hour release-age wait;
 # every third-party package keeps it (protection against compromised npm releases).
 minimumReleaseAgeExclude:
-  - '@tpzdsp/*'
   - '@agrimetrics/*'
 
+
+# Peers that upstream hasn't widened yet; each works in practice. Remove a rule once its
+# package declares the range.
+peerDependencyRules:
+  allowedVersions:
+    # No release accepts ESLint 10 yet; lint runs on it without errors. Both come in
+    # through @agrimetrics/config, and only React libraries enable their rules.
+    eslint-plugin-jsx-a11y>eslint: '10'
+    eslint-plugin-react>eslint: '10'

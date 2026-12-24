@@ -1,5 +1,1 @@
-import prettierConfig from '@tpzdsp/eslint-config-dsp/prettier';
-
-export default {
-  ...prettierConfig,
-};
+export { default } from '@agrimetrics/config/prettier';

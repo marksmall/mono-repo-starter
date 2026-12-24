@@ -68,7 +68,7 @@ const sharedDevDependencies = {
   '@repo/shared-config': 'workspace:*',
   '@repo/typescript-config': 'workspace:*',
   '@types/node': '^24.19.2',
-  eslint: '^9.39.5',
+  eslint: '^10.17.0',
   prettier: '^3.9.10',
   typescript: '^6.0.3',
   vitest: '^4.1.12',
@@ -132,11 +132,7 @@ const tsconfigTemplate = ({ isPublished }) => `{
 
 const eslintTemplate = `import { createLibraryEslintConfig } from '@repo/shared-config/eslint';
 
-export default createLibraryEslintConfig({
-  globals: {
-    process: 'readonly',
-  },
-});
+export default createLibraryEslintConfig();
 `;
 
 const prettierTemplate = `import prettierConfig from '@repo/shared-config/prettier';
