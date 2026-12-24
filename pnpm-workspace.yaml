@@ -6,7 +6,7 @@ packages:
 # of one per package. A dependency that a second package starts using moves in here by hand.
 # new:package writes "catalog:" for the dev dependencies every package gets.
 catalog:
-  '@agrimetrics/config': '^1.6.0'
+  '@agrimetrics/config': '^2.0.0'
   '@types/node': '^24.19.2'
   'eslint': '^10.17.0'
   'prettier': '^3.9.10'
