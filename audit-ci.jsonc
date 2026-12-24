@@ -5,5 +5,5 @@
   "critical": true,
   // Add GHSA advisory IDs here to suppress known false-positives that have
   // been reviewed and accepted. Document the reason next to each entry.
-  "allowlist": []
+  "allowlist": [],
 }

@@ -7,7 +7,9 @@ const gitmessage = readFileSync(new URL('.gitmessage', import.meta.url), 'utf-8'
 const headerMatch = gitmessage.match(/^([\w|-]+)\(([\w|-]+)\)/);
 
 if (!headerMatch) {
-  throw new Error('commitlint: could not parse types and scopes from the first line of .gitmessage');
+  throw new Error(
+    'commitlint: could not parse types and scopes from the first line of .gitmessage',
+  );
 }
 
 const types = headerMatch[1].split('|');

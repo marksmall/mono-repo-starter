@@ -4,3 +4,6 @@ dist
 coverage
 pnpm-lock.yaml
 CHANGELOG.md
+
+# local Claude Code settings, not tracked
+.claude/

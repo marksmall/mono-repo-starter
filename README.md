@@ -8,11 +8,11 @@ A starter for Turborepo monorepos of reusable libraries.
 
 ## Packages
 
-| Package | Description |
-|---------|-------------|
-| [@repo/example](packages/example) | Example internal package: source only, linted, type-checked and tested |
-| [@repo/shared-config](packages/shared-config) | Shared ESLint, Prettier, Vite and Vitest config |
-| [@repo/typescript-config](packages/typescript-config) | Shared TypeScript base and library configuration |
+| Package                                               | Description                                                            |
+| ----------------------------------------------------- | ---------------------------------------------------------------------- |
+| [@repo/example](packages/example)                     | Example internal package: source only, linted, type-checked and tested |
+| [@repo/shared-config](packages/shared-config)         | Shared ESLint, Prettier, Vite and Vitest config                        |
+| [@repo/typescript-config](packages/typescript-config) | Shared TypeScript base and library configuration                       |
 
 ## Getting Started
 
@@ -61,6 +61,7 @@ pnpm run bootstrap:check
 ```
 
 The command:
+
 - Checks the running Node.js and pnpm against `.tool-versions` (`check:versions`)
 - Installs dependencies with a frozen lockfile
 - Runs the full monorepo quality gate
@@ -100,37 +101,37 @@ All scripts are run from repo root with `pnpm <script>`.
 
 ### Build and Quality
 
-| Script | Description |
-|--------|-------------|
-| `build` | Build all packages through Turborepo |
-| `typecheck` | Run TypeScript checks across all packages |
-| `lint` | Run ESLint across all packages |
-| `lint:fix` | Run ESLint with autofix enabled |
-| `format` | Format files with Prettier |
-| `format:check` | Verify formatting without changes |
-| `test` | Run Vitest in dev/watch mode where applicable |
-| `test:ci` | Run Vitest in CI mode |
-| `check:versions` | Check Node/pnpm and `engines` against `.tool-versions` |
-| `security:audit` | audit-ci: fail on high and critical advisories |
-| `lockfile:check` | Fail if `pnpm-lock.yaml` is out of date with any `package.json` |
-| `check:package-fields` | Check published packages' `repository`, `bugs` and `homepage` point at this repository's GitHub origin |
-| `fix:package-fields` | Write those fields from the origin |
-| `quality:ci` | Full quality facade: check:versions + lockfile:check + check:package-fields + syncpack:lint + security:audit + lint + format check + typecheck + test + build |
-| `quality:ci:changed` | Full quality facade scoped to changed packages |
-| `quality:ci:example` | Full quality facade scoped to example package |
+| Script                 | Description                                                                                                                                                   |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `build`                | Build all packages through Turborepo                                                                                                                          |
+| `typecheck`            | Run TypeScript checks across all packages                                                                                                                     |
+| `lint`                 | Run ESLint across all packages                                                                                                                                |
+| `lint:fix`             | Run ESLint with autofix enabled                                                                                                                               |
+| `format`               | Format files with Prettier                                                                                                                                    |
+| `format:check`         | Verify formatting without changes                                                                                                                             |
+| `test`                 | Run Vitest in dev/watch mode where applicable                                                                                                                 |
+| `test:ci`              | Run Vitest in CI mode                                                                                                                                         |
+| `check:versions`       | Check Node/pnpm and `engines` against `.tool-versions`                                                                                                        |
+| `security:audit`       | audit-ci: fail on high and critical advisories                                                                                                                |
+| `lockfile:check`       | Fail if `pnpm-lock.yaml` is out of date with any `package.json`                                                                                               |
+| `check:package-fields` | Check published packages' `repository`, `bugs` and `homepage` point at this repository's GitHub origin                                                        |
+| `fix:package-fields`   | Write those fields from the origin                                                                                                                            |
+| `quality:ci`           | Full quality facade: check:versions + lockfile:check + check:package-fields + syncpack:lint + security:audit + lint + format check + typecheck + test + build |
+| `quality:ci:changed`   | Full quality facade scoped to changed packages                                                                                                                |
+| `quality:ci:example`   | Full quality facade scoped to example package                                                                                                                 |
 
 ### Utilities
 
-| Script | Description |
-|--------|-------------|
-| `bootstrap:check` | Verify runtime versions, install deps, run full quality gate |
-| `new:package` | Scaffold a new package with standard config and scripts |
-| `clean` | Clean package build artifacts through Turborepo |
-| `clean:all` | Clean build artifacts and local node_modules folders |
-| `unused:code` | Run knip analysis for unused exports/files |
-| `syncpack:list` | List dependency version mismatches |
-| `syncpack:fix` | Fix dependency version mismatches and `package.json` field order |
-| `syncpack:lint` | Check dependency versions, and `package.json` field order (`.syncpackrc.json`'s `sortFirst`, then scripts A–Z) |
+| Script            | Description                                                                                                    |
+| ----------------- | -------------------------------------------------------------------------------------------------------------- |
+| `bootstrap:check` | Verify runtime versions, install deps, run full quality gate                                                   |
+| `new:package`     | Scaffold a new package with standard config and scripts                                                        |
+| `clean`           | Clean package build artifacts through Turborepo                                                                |
+| `clean:all`       | Clean build artifacts and local node_modules folders                                                           |
+| `unused:code`     | Run knip analysis for unused exports/files                                                                     |
+| `syncpack:list`   | List dependency version mismatches                                                                             |
+| `syncpack:fix`    | Fix dependency version mismatches and `package.json` field order                                               |
+| `syncpack:lint`   | Check dependency versions, and `package.json` field order (`.syncpackrc.json`'s `sortFirst`, then scripts A–Z) |
 
 ## Advisory checking
 
