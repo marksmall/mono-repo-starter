@@ -62,12 +62,8 @@ jobs:
       - uses: agrimetrics/actions-dsp3/setup-node@v1
         with:
           package-manager: pnpm
-
-      - name: Configure GitHub Packages registry auth
-        # pnpm 11 won't expand env vars in a committed .npmrc
-        run: echo "//npm.pkg.github.com/:_authToken=${AGM_GITHUB_PACKAGES_TOKEN}" >> ~/.npmrc
-        env:
-          AGM_GITHUB_PACKAGES_TOKEN: ${{ secrets.AGM_GITHUB_PACKAGES_TOKEN }}
+          # Writes the @agrimetrics scope and token to the runner's ~/.npmrc
+          github-packages-token: ${{ secrets.AGM_GITHUB_PACKAGES_TOKEN }}
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile

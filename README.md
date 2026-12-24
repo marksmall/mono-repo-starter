@@ -21,10 +21,16 @@ A starter for Turborepo monorepos of reusable libraries.
 - **Node and pnpm** at the versions in [`.tool-versions`](.tool-versions), the single
   source of truth: mise or asdf pick them up automatically, and `pnpm run check:versions`
   fails if anything drifts from it (published packages state `engines.node` as `>=` it).
-- **A GitHub token with `read:packages`** in your user-level `~/.npmrc`
-  (`//npm.pkg.github.com/:_authToken=<token>`), for the private `@agrimetrics/*`
-  packages. The committed [`.npmrc`](.npmrc) only maps the scope: pnpm 11 won't expand an
-  environment variable in a repo's own `.npmrc`.
+- **The `@agrimetrics` scope and a GitHub token with `read:packages`** in your user-level
+  `~/.npmrc`, for the private `@agrimetrics/*` packages on GitHub Packages:
+
+  ```ini
+  @agrimetrics:registry=https://npm.pkg.github.com/
+  //npm.pkg.github.com/:_authToken=<token>
+  ```
+
+  The repository has no `.npmrc` of its own. In CI, `setup-node`'s
+  `github-packages-token` input writes the same two lines on the runner.
 
 ### Starting a new repository from this starter
 
