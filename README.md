@@ -2,7 +2,7 @@
 
 [![Turborepo](https://img.shields.io/badge/built%20with-Turborepo-blueviolet.svg)](https://turbo.build/repo)
 [![pnpm](https://img.shields.io/badge/maintained%20with-pnpm-cc00ff.svg)](https://pnpm.io/)
-[![Node.js](https://img.shields.io/badge/node-24.22.1-brightgreen.svg)](https://nodejs.org/)
+[![Node.js](https://img.shields.io/badge/node-24.24.0-brightgreen.svg)](https://nodejs.org/)
 
 A starter for Turborepo monorepos of reusable libraries.
 

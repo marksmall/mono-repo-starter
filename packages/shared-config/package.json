@@ -11,7 +11,7 @@
     "./vitest": "./vitest.config.ts"
   },
   "engines": {
-    "node": ">=24.22.1"
+    "node": ">=24.24.0"
   },
   "devDependencies": {
     "@tpzdsp/eslint-config-dsp": "^4.0.3",
