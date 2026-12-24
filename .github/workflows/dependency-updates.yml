@@ -1,0 +1,68 @@
+# What this workflow does
+# ────────────────────────────────────────────────────────────────────────────
+# Runs Renovate to scan every package.json in the monorepo for outdated
+# dependencies and opens PULL REQUESTS for any updates it finds.
+#
+# Renovate does NOT push directly to main. It opens PRs, and each PR runs
+# the QUALITY workflow. Patches and development-tool minors come
+# together in one "Weekly updates" PR, early on Monday, which merges itself
+# once the check branch protection requires (QUALITY's "Quality" job)
+# passes. The rest are reviewed. Renovate runs only on
+# Monday, to save CI minutes.
+#
+# The upgrade loop in full:
+#   1. This workflow fires every Monday at 05:00 UTC (or via workflow_dispatch).
+#   2. Renovate opens the weekly PR, the reviewed PRs and any security fixes,
+#      and rebases PRs that conflict with main. A security fix that can't
+#      wait for Monday: run this workflow by hand from the Actions tab.
+#   3. Each PR triggers quality.yml.
+#   4. Renovate turns on GitHub's auto-merge for the weekly PR, so GitHub
+#      merges it as soon as the required check passes. A developer reviews
+#      and merges the other PRs.
+#   5. Merge to main runs quality.yml one final time.
+#
+# Auto-merge needs "Allow auto-merge" in the repo's settings, and main
+# protected with the required check above. Without required checks, GitHub
+# merges the weekly PR before any test has run.
+#
+# RENOVATE_TOKEN
+# ────────────────────────────────────────────────────────────────────────────
+# A GitHub Personal Access Token stored as an org-level secret so the same
+# token can be used across all repos in the organisation. Renovate uses it to
+# authenticate with the GitHub API: reading lockfiles, opening PRs,
+# and posting PR comments. It never leaves GitHub's infrastructure — the
+# Renovate open-source npm package runs here inside GitHub's ubuntu-latest
+# runner, not on Mend's cloud. Private repos are never sent to a third party.
+#
+# Renovate configuration
+# ────────────────────────────────────────────────────────────────────────────
+# renovate.json at the repo root extends the shared preset in
+# typescript-toolkit-dsp3 (renovate/default.json), which holds the automerge
+# rules, the waiting period, the common groups, the major-upgrade label, the
+# @agrimetrics registry and the blocked upgrades. Only this repo's own groups
+# live here, limited to minor and major updates so their patches stay in the
+# weekly PR. RENOVATE_TOKEN must be able to read typescript-toolkit-dsp3 to
+# load the preset.
+
+name: Dependency Updates
+
+on:
+  schedule:
+    # Every Monday at 05:00 UTC, inside the preset's weekly window (Monday before 06:00 UTC)
+    - cron: '0 5 * * 1'
+  workflow_dispatch:
+
+jobs:
+  renovate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: renovatebot/github-action@v46.1.17
+        with:
+          token: ${{ secrets.RENOVATE_TOKEN }}
+        env:
+          RENOVATE_REPOSITORIES: ${{ github.repository }}
+          # Token for the @agrimetrics/* packages on GitHub Packages (scope set in renovate.json)
+          RENOVATE_HOST_RULES: '[{"matchHost":"npm.pkg.github.com","hostType":"npm","token":"${{ secrets.AGM_GITHUB_PACKAGES_TOKEN }}"}]'
