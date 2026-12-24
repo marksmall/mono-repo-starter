@@ -30,21 +30,21 @@
     "security:audit": "audit-ci --config audit-ci.jsonc",
     "syncpack:fix": "syncpack fix && syncpack format",
     "syncpack:lint": "syncpack lint && syncpack format --check",
-    "syncpack:list": "syncpack list-mismatches",
+    "syncpack:list": "syncpack list",
     "test": "turbo test",
     "test:ci": "turbo test:ci",
     "typecheck": "turbo typecheck",
     "unused:code": "knip"
   },
   "devDependencies": {
-    "@agrimetrics/config": "^1.6.0",
+    "@agrimetrics/config": "catalog:",
     "@commitlint/cli": "^21.2.4",
     "@commitlint/config-conventional": "^21.2.4",
     "@commitlint/types": "^21.2.3",
     "audit-ci": "^7.1.0",
     "husky": "^9.1.7",
     "knip": "^6.43.0",
-    "prettier": "^3.9.10",
+    "prettier": "catalog:",
     "syncpack": "^15.3.3",
     "turbo": "^2.11.10"
   }

@@ -1,6 +1,25 @@
 packages:
   - 'packages/*'
 
+# Every dependency that more than one workspace package uses, referenced as "catalog:" from
+# each package.json, so the packages can't drift apart and Renovate raises one line instead
+# of one per package. A dependency that a second package starts using moves in here by hand.
+# new:package writes "catalog:" for the dev dependencies every package gets.
+catalog:
+  '@agrimetrics/config': '^1.6.0'
+  '@types/node': '^24.19.2'
+  'eslint': '^10.17.0'
+  'prettier': '^3.9.10'
+  'typescript': '^6.0.3'
+  'vite': '^8.3.5'
+  'vitest': '^4.1.12'
+
+# `pnpm add` writes "catalog:" for a dependency listed above. Not `strict`: with it,
+# Renovate's lockfile-only updates of a dependency that isn't in the catalog write a catalog
+# entry into pnpm-lock.yaml but not into this file, and the frozen install fails with
+# ERR_PNPM_LOCKFILE_CONFIG_MISMATCH (seen in mapping-apps-dsp3, #37 and #141).
+catalogMode: prefer
+
 allowBuilds:
   msw: true
   unrs-resolver: true

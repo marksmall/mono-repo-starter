@@ -67,11 +67,11 @@ const sharedScripts = {
 const sharedDevDependencies = {
   '@repo/shared-config': 'workspace:*',
   '@repo/typescript-config': 'workspace:*',
-  '@types/node': '^24.19.2',
-  eslint: '^10.17.0',
-  prettier: '^3.9.10',
-  typescript: '^6.0.3',
-  vitest: '^4.1.12',
+  '@types/node': 'catalog:',
+  eslint: 'catalog:',
+  prettier: 'catalog:',
+  typescript: 'catalog:',
+  vitest: 'catalog:',
 };
 
 const internalPackageJson = ({ packageName, directoryName }) => ({
@@ -111,7 +111,7 @@ const publishedPackageJson = ({ packageName, directoryName }) => ({
     'quality:ci':
       'pnpm run lint && pnpm run format:check && pnpm run typecheck && pnpm run test:ci && pnpm run build',
   },
-  devDependencies: { ...sharedDevDependencies, vite: '^8.3.5' },
+  devDependencies: { ...sharedDevDependencies, vite: 'catalog:' },
   publishConfig: { registry: 'https://npm.pkg.github.com/' },
 });
 
