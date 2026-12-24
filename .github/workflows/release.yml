@@ -52,10 +52,10 @@ jobs:
       issues: write
       pull-requests: write
     steps:
-      # Latest main, so each release includes the release commits before it
+      # Latest default branch, so each release includes the release commits before it
       - uses: actions/checkout@v6
         with:
-          ref: main
+          ref: ${{ github.event.repository.default_branch }}
           fetch-depth: 0
           persist-credentials: false
 
@@ -81,10 +81,13 @@ jobs:
           package-manager: pnpm
           working-directory: packages/${{ matrix.package.folder }}
           tag-format: '${{ matrix.package.tag }}-v${version}'
+          # The action releases from main unless told otherwise
+          branches: '["${{ github.event.repository.default_branch }}"]'
           release-paths: |
             packages/${{ matrix.package.folder }}
             packages/shared-config
             packages/typescript-config
             pnpm-lock.yaml
+            pnpm-workspace.yaml
           github-token: ${{ secrets.SEMANTIC_RELEASE_TOKEN }}
           npm-token: ${{ secrets.AGM_GITHUB_PACKAGES_TOKEN }}
